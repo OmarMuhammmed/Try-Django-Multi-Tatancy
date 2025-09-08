@@ -1,5 +1,10 @@
+asgiref==3.9.1
 Django==5.1.9
-psycopg2-binary==2.9.10
-djangorestframework==3.16.0
 django-filter==25.1
+django-tenant-users==2.1.1
+django-tenants==3.9.0
+djangorestframework==3.16.0
 Markdown==3.8
+psycopg2-binary==2.9.10
+sqlparse==0.5.3
+tzdata==2025.2
