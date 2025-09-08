@@ -26,9 +26,9 @@ DEBUG = True
 
 ALLOWED_HOSTS = []
 
-# Application definition
 
-INSTALLED_APPS = [
+SHARED_APPS = [
+    "django_tenants",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -38,15 +38,30 @@ INSTALLED_APPS = [
     "rest_framework",
     "django_filters",
     "blog.apps.BlogConfig",
+    "tenants.apps.TenantsConfig",
+    "tenant_users.permissions",  
+    "tenant_users.tenants",  
+]
+
+TENANT_APPS = [
+    "django.contrib.auth",
+    "django.contrib.contenttypes",  
+    "tenant_users.permissions",  
     "tasks.apps.TasksConfig",
 ]
 
+INSTALLED_APPS = list(SHARED_APPS) + [
+    app for app in TENANT_APPS if app not in SHARED_APPS
+]
+
 MIDDLEWARE = [
+    "django_tenants.middleware.main.TenantMainMiddleware",    
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "tenant_users.tenants.middleware.TenantAccessMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -75,7 +90,7 @@ WSGI_APPLICATION = "core.wsgi.application"
 
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.postgresql",
+        "ENGINE": "django_tenants.postgresql_backend",
         "NAME": "sprinty",
         "USER": "sprinty",
         "PASSWORD": "complexpassword123",
@@ -83,6 +98,26 @@ DATABASES = {
         "PORT": "5432",
     }
 }
+
+DATABASE_ROUTERS = [
+    'django_tenants.routers.TenantSyncRouter',
+]
+
+BASE_DOMAIN = "localhost"
+PUBLIC_SCHEMA_NAME = "public"
+
+AUTH_USER_MODEL = "tenants.User"
+TENANT_MODEL = "tenants.Tenant"
+TENANT_DOMAIN_MODEL = "tenants.Domain"
+
+ROOT_URLCONF = "core.urls"
+PUBLIC_SCHEMA_URLCONF = "core.urls_public"
+
+TENANT_USERS_DOMAIN = BASE_DOMAIN
+
+AUTHENTICATION_BACKENDS = [
+    "tenant_users.permissions.backend.UserBackend",
+]
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
